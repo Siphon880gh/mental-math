@@ -7,6 +7,7 @@ import { initNav } from "./nav.js";
 import { initPassTags } from "./pass-tags.js";
 import { applyDocumentClasses } from "./progress.js";
 import { initPeek } from "./session-peek.js";
+import { initRetention } from "./retention.js";
 import { initScenario } from "./scenario.js";
 
 applyDocumentClasses();
@@ -21,3 +22,4 @@ if (page === "drill") initDrill();
 if (page === "case") initCase();
 if (page === "scenario") initScenario();
 if (page === "game") initGames();
+initRetention();

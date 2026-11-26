@@ -63,6 +63,10 @@ export function initDrill() {
     const given = Number(input.value);
     const grade = gradeAnswer(item.expectedAnswer, given, item.unit);
     grades.push(grade);
+    // Learning retention: misses come back for review in 1, 3, then 7 days.
+    if (!isSessionPeekOn() && window.MentalRetention?.answer) {
+      window.MentalRetention.answer(`drill:${group.id}#${item.id}`, `drill:${group.id}`, grade !== "incorrect");
+    }
     latencies.push(Date.now() - started);
     revealed = true;
     input.disabled = true;
@@ -85,6 +89,8 @@ export function initDrill() {
           total: items.length,
           medianLatencyMs: median(latencies),
         });
+        // Learning retention: a finished run at 80%+ completes the drill group.
+        window.MentalRetention?.drillFinished(group.id, correct, items.length);
       }
       const stored = loadProgress().drillScores[group.id];
       const score = stored ?? {
