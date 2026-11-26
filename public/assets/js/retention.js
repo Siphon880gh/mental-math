@@ -10,14 +10,14 @@ const C = window.RetentionCore;
 const OPTS = { pace: { lessonsPerDay: 1, quizzesPerDay: 1 }, reminderTime: "09:00" };
 const PASS = 0.8;
 const LABELS = { lesson: "guide", lessons: "guides", quiz: "drill or case", quizzes: "drills or cases" };
-let CAT = { guides: [], drills: [], cases: [] };
+let CAT = { guideUnits: [], drillUnits: [], caseUnits: [] };
 try {
   CAT = JSON.parse(document.getElementById("rt-catalog")?.textContent || "{}");
 } catch {
   /* keep empty */
 }
 const UNITS = {};
-[...(CAT.guides || []), ...(CAT.drills || []), ...(CAT.cases || [])].forEach((u) => {
+[...(CAT.guideUnits || []), ...(CAT.drillUnits || []), ...(CAT.caseUnits || [])].forEach((u) => {
   UNITS[u.id] = u;
 });
 
@@ -44,11 +44,11 @@ function allUnits() {
   return Object.keys(UNITS).map(unit);
 }
 function guideOrder() {
-  return (CAT.guides || []).map((g) => g.id);
+  return (CAT.guideUnits || []).map((g) => g.id);
 }
 function modules(r) {
   const tracks = {};
-  (CAT.guides || []).forEach((g) => {
+  (CAT.guideUnits || []).forEach((g) => {
     (tracks[g.path[0]] = tracks[g.path[0]] || []).push(g.id);
   });
   return Object.keys(tracks).map((t) => {

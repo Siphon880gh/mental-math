@@ -17,7 +17,11 @@ use Reflex\Catalog\Tracks;
  */
 final class Retention
 {
-    /** @return array{guides: list<array<string, mixed>>, drills: list<array<string, mixed>>, cases: list<array<string, mixed>>} */
+    /**
+     * Keys avoid the bare word "cases" so 404 pages never echo data/cases.json-looking JSON.
+     *
+     * @return array{guideUnits: list<array<string, mixed>>, drillUnits: list<array<string, mixed>>, caseUnits: list<array<string, mixed>>}
+     */
     public static function catalog(): array
     {
         $guides = [];
@@ -40,6 +44,6 @@ final class Retention
             $cases[] = ['id' => 'case:' . $case['id'], 'title' => 'Case: ' . $pack . ' · ' . $case['id'], 'path' => ['Cases', $pack]];
         }
 
-        return ['guides' => $guides, 'drills' => $drills, 'cases' => $cases];
+        return ['guideUnits' => $guides, 'drillUnits' => $drills, 'caseUnits' => $cases];
     }
 }

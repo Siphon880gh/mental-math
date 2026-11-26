@@ -12,12 +12,12 @@ final class RetentionTest extends TestCase
     public function testCatalogReusesResourceKeysAndHasCategories(): void
     {
         $cat = Retention::catalog();
-        $this->assertNotEmpty($cat['guides']);
-        $this->assertStringStartsWith('guide:', $cat['guides'][0]['id']);
-        $this->assertStringStartsWith('drill:', $cat['drills'][0]['id']);
-        $this->assertStringStartsWith('case:', $cat['cases'][0]['id']);
-        $this->assertSame('Cases', $cat['cases'][0]['path'][0]);
-        $ids = array_column(array_merge($cat['guides'], $cat['drills'], $cat['cases']), 'id');
+        $this->assertNotEmpty($cat['guideUnits']);
+        $this->assertStringStartsWith('guide:', $cat['guideUnits'][0]['id']);
+        $this->assertStringStartsWith('drill:', $cat['drillUnits'][0]['id']);
+        $this->assertStringStartsWith('case:', $cat['caseUnits'][0]['id']);
+        $this->assertSame('Cases', $cat['caseUnits'][0]['path'][0]);
+        $ids = array_column(array_merge($cat['guideUnits'], $cat['drillUnits'], $cat['caseUnits']), 'id');
         $this->assertSame(count($ids), count(array_unique($ids)), 'every unit id is unique');
     }
 
