@@ -2996,6 +2996,39 @@
       ]
     },
     {
+      "id": "fd-cm-pair-23-77",
+      "groupId": "foundations",
+      "familyId": "complements",
+      "prompt": "SAMPLE: 23 + 77 + 41 + 59. Pair to 100.",
+      "expectedAnswer": 200,
+      "thoughtChain": [
+        "23+77 and 41+59",
+        "two hundreds → 200"
+      ]
+    },
+    {
+      "id": "fd-cm-pair-15-85",
+      "groupId": "foundations",
+      "familyId": "complements",
+      "prompt": "SAMPLE: 15 + 85 + 44 + 56 + 9 + 91. Pair to 100.",
+      "expectedAnswer": 300,
+      "thoughtChain": [
+        "15+85, 44+56, 9+91",
+        "three hundreds → 300"
+      ]
+    },
+    {
+      "id": "fd-cm-pair-27-73",
+      "groupId": "foundations",
+      "familyId": "complements",
+      "prompt": "SAMPLE: 27 + 73 + 19 + 81 + 6 + 94. Pair to 100.",
+      "expectedAnswer": 300,
+      "thoughtChain": [
+        "27+73, 19+81, 6+94",
+        "three hundreds → 300"
+      ]
+    },
+    {
       "id": "fd-ab-five-3p4",
       "groupId": "foundations",
       "familyId": "mental-abacus",

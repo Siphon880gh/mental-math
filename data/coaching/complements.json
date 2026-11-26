@@ -12,7 +12,7 @@
     "start": "start",
     "nodes": {
       "success": {
-        "message": "Session complete. Missing-to-10/100, pair a list, Gauss n(n+1)/2, and any even run is count × average.\n\nSAMPLE: 8+7=15, 68+47=115, 1…10=55, 20…29=245.",
+        "message": "Session complete. Missing-to-10/100, pair a list, Gauss n(n+1)/2, and any even run is count × average.\n\nSAMPLE: 8+7=15, 68+47=115, 16+84+25+75+39+61=300, 1…10=55, 20…29=245.",
         "outcome": "success",
         "choices": []
       },
@@ -56,7 +56,7 @@
           {
             "id": "115",
             "label": "68 needs 32, leftover 15 → 115",
-            "next": "check"
+            "next": "pair"
           },
           {
             "id": "115_add",
@@ -81,6 +81,39 @@
         "outcome": "wrong",
         "choices": [],
         "rewind_to": "hundred"
+      },
+      "pair": {
+        "message": "SAMPLE: 16 + 84 + 25 + 75 + 39 + 61. How do you add them?\n\nMove?",
+        "outcome": "continue",
+        "choices": [
+          {
+            "id": "pairs",
+            "label": "16+84, 25+75, 39+61 — three hundreds = 300",
+            "next": "check"
+          },
+          {
+            "id": "left",
+            "label": "16+84=100, then 100+25=125, then 125+75…",
+            "next": "wrong_pair_left"
+          },
+          {
+            "id": "lefts",
+            "label": "16+25+39=80, and stop",
+            "next": "wrong_pair_lefts"
+          }
+        ]
+      },
+      "wrong_pair_left": {
+        "message": "You get there, slowly. Grab the pairs that already make 100, then count the hundreds.\n\nReturn to the list.",
+        "outcome": "wrong",
+        "choices": [],
+        "rewind_to": "pair"
+      },
+      "wrong_pair_lefts": {
+        "message": "Those are only the left sides. Each one already has a partner to 100.\n\nReturn to the list.",
+        "outcome": "wrong",
+        "choices": [],
+        "rewind_to": "pair"
       },
       "check": {
         "message": "1+2+…+10. Gauss pairing?",

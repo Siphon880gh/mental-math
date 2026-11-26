@@ -1759,6 +1759,20 @@
       "difficulty": "beginner"
     },
     {
+      "id": "ar-invoices-pair-300",
+      "packId": "arithmetic-in-the-room",
+      "familyId": "complements",
+      "thinkingMode": "complement_count",
+      "prompt": "SAMPLE: invoices of $13, $87, $29, $71, $42, and $58 hit the till. Total?",
+      "expectedAnswer": 300,
+      "thoughtChain": [
+        "13+87, 29+71, 42+58 — three pairs to 100",
+        "three hundreds = $300"
+      ],
+      "difficulty": "intermediate",
+      "unit": "usd"
+    },
+    {
       "id": "ar-produce-2.3",
       "packId": "arithmetic-in-the-room",
       "familyId": "magnitude",
