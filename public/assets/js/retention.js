@@ -155,6 +155,7 @@ function homeCfg() {
     labels: LABELS,
     title: "Mental Math Trainer",
     theme: { surface: "var(--panel)", ink: "var(--text)", heading: "var(--heading)", muted: "var(--muted)", line: "var(--panel-edge)", accent: "var(--link)", accentInk: "var(--on-accent)", accentSoft: "color-mix(in oklch, var(--link) 18%, transparent)", radius: "var(--radius)", font: "var(--font-sans)" },
+    highlight: { cards: "li[data-rt-unit]", idOf: function (li) { return li.getAttribute("data-rt-unit"); } },
     continueHref: next ? unitHref(nextId) : null,
     continueTitle: next ? next.title : "",
     modules: mods,
