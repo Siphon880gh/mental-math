@@ -96,6 +96,12 @@ function caseAnswered(caseId, ok) {
   return true;
 }
 
+/** Misses come back in 1, 3, then 7 days; reviews are the drill group or case page. */
+function answer(questionId, unitId, ok) {
+  const r = get();
+  C.recordAnswer(r, { id: questionId, unitId, correct: !!ok, href: unitHref(unitId) });
+  save(r);
+}
 
 function initHome() {
   const dash = document.querySelector(".js-dashboard");
@@ -137,8 +143,8 @@ function draw(sec) {
 
 
 
-const HAS = { review: false, reminders: false, recency: false, diary: false };
-window.MentalRetention = { get: get, drillFinished: drillFinished, caseAnswered: caseAnswered };
+const HAS = { review: true, reminders: false, recency: false, diary: false };
+window.MentalRetention = { get: get, drillFinished: drillFinished, caseAnswered: caseAnswered, answer: answer };
 
 export function initRetention() {
   if (!C) return;
