@@ -145,12 +145,33 @@ function schedule() {
   C.ui.scheduleReminder({ get, save, title: "Mental Math Trainer", body: "Time for today\u2019s five minutes.", href: nextId ? unitHref(nextId) : appUrl("/") });
 }
 
+function initLists() {
+  const lists = document.querySelectorAll("[data-filter-section]");
+  if (!lists.length) return;
+  C.ui.injectStyles();
+  const r = get();
+  const units = allUnits();
+  const rec = C.categoryRecency(r, units);
+  lists.forEach((root) => {
+    root.querySelectorAll("li[data-resource-key]").forEach((li) => {
+      const key = li.getAttribute("data-resource-key");
+      if (UNITS[key]) li.setAttribute("data-rt-unit", key);
+    });
+    const first = root.querySelector("li[data-rt-unit]");
+    const heading = root.querySelector("h2");
+    if (first && heading) {
+      const cat = (UNITS[first.getAttribute("data-rt-unit")].path || []).join(" > ");
+      if (rec[cat]) heading.setAttribute("data-rt-cat", cat);
+    }
+    C.ui.decorate(root, r, rec);
+  });
+}
 
 
-const HAS = { review: true, reminders: true, recency: false, diary: false };
+const HAS = { review: true, reminders: true, recency: true, diary: false };
 window.MentalRetention = { get: get, drillFinished: drillFinished, caseAnswered: caseAnswered, answer: answer };
 
 export function initRetention() {
   if (!C) return;
-  initGuidePage(); initHome(); schedule();
+  initGuidePage(); initHome(); schedule(); initLists();
 }
