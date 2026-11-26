@@ -167,11 +167,16 @@ function initLists() {
   });
 }
 
+function initDiary() {
+  const box = document.getElementById("rt-diary");
+  if (!box) return;
+  C.ui.renderDiary(box, { get, hrefFor: (id) => unitHref(id) });
+}
 
-const HAS = { review: true, reminders: true, recency: true, diary: false };
+const HAS = { review: true, reminders: true, recency: true, diary: true };
 window.MentalRetention = { get: get, drillFinished: drillFinished, caseAnswered: caseAnswered, answer: answer };
 
 export function initRetention() {
   if (!C) return;
-  initGuidePage(); initHome(); schedule(); initLists();
+  initGuidePage(); initHome(); schedule(); initLists(); initDiary();
 }

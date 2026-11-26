@@ -96,6 +96,7 @@ $caption = $activeTrack ? Tracks::LABEL[$activeTrack] : "\u{00A0}";
             <li><a href="<?= e(url('/cases')) ?>"<?= ($section ?? null) === 'cases' ? ' aria-current="page" class="is-current"' : '' ?>>Cases</a></li>
             <li><a href="<?= e(url('/scenarios')) ?>"<?= ($section ?? null) === 'scenarios' ? ' aria-current="page" class="is-current"' : '' ?>>Scenarios</a></li>
             <li><a href="<?= e(url('/games')) ?>"<?= ($section ?? null) === 'games' ? ' aria-current="page" class="is-current"' : '' ?>>Games</a></li>
+            <li><a href="<?= e(url('/diary')) ?>"<?= ($section ?? null) === 'diary' ? ' aria-current="page" class="is-current"' : '' ?>>Diary</a></li>
           </ul>
           <p class="site-nav__caption" data-visible="<?= $activeTrack ? 'true' : 'false' ?>" aria-live="polite">
             <span class="site-nav__caption-text"><?= $activeTrack ? e(Tracks::LABEL[$activeTrack]) : '&nbsp;' ?></span>

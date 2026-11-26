@@ -117,6 +117,14 @@ final class Pages
         ]));
     }
 
+    public static function diary(Request $request): string
+    {
+        return View::page('diary', self::layout($request, [
+            'page' => 'diary',
+            'section' => 'diary',
+        ]));
+    }
+
     public static function toolbox(Request $request): string
     {
         return View::page('toolbox', self::layout($request, [
