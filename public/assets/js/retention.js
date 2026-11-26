@@ -140,13 +140,17 @@ function draw(sec) {
   });
 }
 
+function schedule() {
+  const nextId = C.nextUnit(get(), guideOrder());
+  C.ui.scheduleReminder({ get, save, title: "Mental Math Trainer", body: "Time for today\u2019s five minutes.", href: nextId ? unitHref(nextId) : appUrl("/") });
+}
 
 
 
-const HAS = { review: true, reminders: false, recency: false, diary: false };
+const HAS = { review: true, reminders: true, recency: false, diary: false };
 window.MentalRetention = { get: get, drillFinished: drillFinished, caseAnswered: caseAnswered, answer: answer };
 
 export function initRetention() {
   if (!C) return;
-  initGuidePage(); initHome();
+  initGuidePage(); initHome(); schedule();
 }
