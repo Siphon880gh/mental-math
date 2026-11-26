@@ -9,6 +9,8 @@ use Reflex\Catalog\Drills;
 final class Progress
 {
     public const KEY = 'reflex_core_progress_v1';
+    /** v2 adds `retention` (learning-retention skill); v1 documents load and migrate. */
+    public const VERSION = 2;
     public const BEGINNER_PATH_ID = 'beginner-reflex';
     public const OPERATOR_PATH_ID = 'operator-cfo';
 
@@ -33,11 +35,12 @@ final class Progress
         }
 
         return [
-            'version' => 1,
+            'version' => self::VERSION,
             'pathId' => self::BEGINNER_PATH_ID,
             'milestones' => $milestones,
             'drillScores' => [],
             'streaks' => ['current' => 0],
+            'retention' => null,
         ];
     }
 
@@ -152,13 +155,16 @@ final class Progress
         } catch (\JsonException $exception) {
             return ['state' => self::defaultProgress(), 'recovered' => true];
         }
-        if (!is_array($parsed) || ($parsed['version'] ?? null) !== 1 || !self::knownPath((string) ($parsed['pathId'] ?? ''))) {
+        if (!is_array($parsed) || !in_array($parsed['version'] ?? null, [1, self::VERSION], true) || !self::knownPath((string) ($parsed['pathId'] ?? ''))) {
             return ['state' => self::defaultProgress(), 'recovered' => true];
         }
         $next = self::defaultProgress();
         $next['pathId'] = $parsed['pathId'];
         $next['drillScores'] = is_array($parsed['drillScores'] ?? null) ? $parsed['drillScores'] : [];
         $next['streaks'] = is_array($parsed['streaks'] ?? null) ? $parsed['streaks'] : ['current' => 0];
+        if (is_array($parsed['retention'] ?? null)) {
+            $next['retention'] = $parsed['retention'];
+        }
         foreach ([...self::BEGINNER_MILESTONE_IDS, ...self::OPERATOR_MILESTONE_IDS] as $id) {
             if (!empty($parsed['milestones'][$id])) {
                 $next['milestones'][$id] = $parsed['milestones'][$id];

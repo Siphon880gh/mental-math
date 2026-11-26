@@ -1,4 +1,6 @@
 export const PROGRESS_KEY = "reflex_core_progress_v1";
+/** v2 adds `retention` (learning-retention skill); v1 documents load and migrate. */
+export const PROGRESS_VERSION = 2;
 export const BEGINNER_PATH_ID = "beginner-reflex";
 export const OPERATOR_PATH_ID = "operator-cfo";
 export const BEGINNER_MILESTONE_IDS = ["E4.M1", "E4.M2", "E4.M3", "E4.M0", "E5.M2"];
@@ -60,11 +62,12 @@ function seedMilestones() {
 
 export function defaultProgress() {
   return {
-    version: 1,
+    version: PROGRESS_VERSION,
     pathId: BEGINNER_PATH_ID,
     milestones: seedMilestones(),
     drillScores: {},
     streaks: { current: 0 },
+    retention: null,
   };
 }
 
@@ -77,11 +80,14 @@ export function loadProgress() {
   if (!raw) return defaultProgress();
   try {
     const parsed = JSON.parse(raw);
-    if (parsed.version !== 1 || !knownPath(parsed.pathId)) return defaultProgress();
+    if ((parsed.version !== 1 && parsed.version !== PROGRESS_VERSION) || !knownPath(parsed.pathId)) return defaultProgress();
     const next = defaultProgress();
     next.pathId = parsed.pathId;
     next.drillScores = parsed.drillScores ?? {};
     next.streaks = parsed.streaks ?? { current: 0 };
+    if (parsed.retention && typeof parsed.retention === "object" && !Array.isArray(parsed.retention)) {
+      next.retention = parsed.retention;
+    }
     for (const id of [...BEGINNER_MILESTONE_IDS, ...OPERATOR_MILESTONE_IDS]) {
       if (parsed.milestones?.[id]) next.milestones[id] = parsed.milestones[id];
     }

@@ -4,7 +4,7 @@
   "description": "Dev-only tooling for the JS game logic and the browser suite. The app itself needs only PHP.",
   "type": "module",
   "scripts": {
-    "test:js": "node --test tests/js/*.test.mjs",
+    "test:js": "node --test tests/js/*.test.mjs && TZ=America/Los_Angeles node --test tests/js/retention-core.test.cjs",
     "test:browser": "node tests/browser/run.mjs",
     "screenshots": "node tests/browser/screenshots.mjs"
   },

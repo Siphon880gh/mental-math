@@ -14,7 +14,8 @@ final class ProgressTest extends TestCase
         $this->assertSame('active', $state['milestones']['E4.M1']);
         $this->assertSame('locked', $state['milestones']['E4.M0']);
         $this->assertSame('locked', $state['milestones']['E5.M2']);
-        $this->assertSame(1, $state['version']);
+        $this->assertSame(Progress::VERSION, $state['version']);
+        $this->assertNull($state['retention']);
     }
 
     public function testParseRoundTrip(): void
@@ -48,5 +49,27 @@ final class ProgressTest extends TestCase
         $this->assertSame('complete', $next['milestones']['E4.M3']);
         $this->assertSame('active', $next['milestones']['E4.M0']);
         $this->assertTrue(Progress::areCasesLocked($next));
+    }
+
+    public function testV1DocumentMigratesAndRetentionSurvives(): void
+    {
+        $v1 = Progress::defaultProgress();
+        $v1['version'] = 1;
+        unset($v1['retention']);
+        $parsed = Progress::parseStored(json_encode($v1, JSON_THROW_ON_ERROR));
+        $this->assertFalse($parsed['recovered']);
+        $this->assertSame(Progress::VERSION, $parsed['state']['version']);
+
+        $v2 = Progress::defaultProgress();
+        $v2['retention'] = ['completions' => ['guide:anchors' => ['completedAt' => '2026-11-26T09:00:00-08:00', 'path' => ['A. Quick math']]]];
+        $back = Progress::parseStored(json_encode($v2, JSON_THROW_ON_ERROR));
+        $this->assertSame('2026-11-26T09:00:00-08:00', $back['state']['retention']['completions']['guide:anchors']['completedAt']);
+    }
+
+    public function testUnknownFutureVersionRecovers(): void
+    {
+        $v3 = Progress::defaultProgress();
+        $v3['version'] = 3;
+        $this->assertTrue(Progress::parseStored(json_encode($v3, JSON_THROW_ON_ERROR))['recovered']);
     }
 }
