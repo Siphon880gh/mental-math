@@ -97,6 +97,42 @@ function caseAnswered(caseId, ok) {
 }
 
 
+function initHome() {
+  const dash = document.querySelector(".js-dashboard");
+  if (!dash) return;
+  const sec = document.createElement("section");
+  sec.id = "rt-home";
+  dash.parentNode.insertBefore(sec, dash.nextSibling);
+  draw(sec);
+}
+function draw(sec) {
+  const r = get();
+  const nextId = C.nextUnit(r, guideOrder());
+  const next = nextId ? UNITS[nextId] : null;
+  const mods = modules(r);
+  const due = HAS.review ? C.dueReviews(r) : [];
+  let stale = [];
+  if (HAS.recency) {
+    const rec = C.categoryRecency(r, allUnits());
+    stale = C.staleCategories(rec, 14).map((k) => ({ key: k, days: rec[k].ago.days }));
+  }
+  C.ui.renderHome(sec, {
+    get,
+    save,
+    labels: LABELS,
+    continueHref: next ? unitHref(nextId) : null,
+    continueTitle: next ? next.title : "",
+    modules: mods,
+    dueReviews: due.length,
+    reviewHref: due.length ? due[0].href || unitHref(due[0].unitId) : null,
+    diaryHref: HAS.diary ? appUrl("/diary") : null,
+    stale,
+    badges: true,
+    onReminder: () => {
+      if (HAS.reminders) schedule();
+    },
+  });
+}
 
 
 
@@ -106,5 +142,5 @@ window.MentalRetention = { get: get, drillFinished: drillFinished, caseAnswered:
 
 export function initRetention() {
   if (!C) return;
-  initGuidePage();
+  initGuidePage(); initHome();
 }
