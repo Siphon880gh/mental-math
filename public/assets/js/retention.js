@@ -1,23 +1,24 @@
 /**
  * Mental Math Trainer — learning retention (weng/.agents/skills/learning-retention).
  * Units share the existing resource keys: guide:<slug> (lesson, Mark complete),
- * drill:<group> (quiz, completes on a finished run at 80%+), case:<id> (quiz, completes on a correct answer).
- * Opening or scrolling a guide never completes it. State: reflex_core_progress_v1 → retention.
+ * drill:<group> (quiz, completes on a finished run at 80%+), case:<id> (quiz, completes on a correct answer),
+ * scenario:<id> and game:<slug> (practice). Every item page has a visible Mark complete button.
+ * Opening or scrolling never completes anything. State: reflex_core_progress_v1 → retention.
  */
 import { appUrl, loadProgress, saveProgress } from "./progress.js";
 
 const C = window.RetentionCore;
 const OPTS = { pace: { lessonsPerDay: 1, quizzesPerDay: 1 }, reminderTime: "09:00" };
 const PASS = 0.8;
-const LABELS = { lesson: "guide", lessons: "guides", quiz: "drill or case", quizzes: "drills or cases" };
-let CAT = { guideUnits: [], drillUnits: [], caseUnits: [] };
+const LABELS = { lesson: "guide", lessons: "guides", quiz: "practice item", quizzes: "practice items" };
+let CAT = { guideUnits: [], drillUnits: [], caseUnits: [], scenarioUnits: [], gameUnits: [] };
 try {
   CAT = JSON.parse(document.getElementById("rt-catalog")?.textContent || "{}");
 } catch {
   /* keep empty */
 }
 const UNITS = {};
-[...(CAT.guideUnits || []), ...(CAT.drillUnits || []), ...(CAT.caseUnits || [])].forEach((u) => {
+[...(CAT.guideUnits || []), ...(CAT.drillUnits || []), ...(CAT.caseUnits || []), ...(CAT.scenarioUnits || []), ...(CAT.gameUnits || [])].forEach((u) => {
   UNITS[u.id] = u;
 });
 
@@ -34,6 +35,8 @@ export function unitHref(id) {
   if (kind === "guide") return appUrl(`/guides/${slug}`);
   if (kind === "drill") return appUrl(`/drills/${slug}`);
   if (kind === "case") return appUrl(`/cases/${slug}`);
+  if (kind === "scenario") return appUrl(`/scenarios/${slug}`);
+  if (kind === "game") return appUrl(`/games/${slug}`);
   return appUrl("/");
 }
 function unit(id) {
@@ -62,6 +65,26 @@ function afterComplete() {
   const fresh = C.updateBadges(r, { modulesFinished: modules(r).filter((m) => m.total && !m.remaining).length });
   save(r);
   if (fresh.length) C.ui.banner(`Badge earned: ${fresh.map((b) => b.name).join(", ")}.`);
+  itemBoxes.forEach((fn) => fn());
+  if (C.ui.refreshChrome) C.ui.refreshChrome();
+}
+
+/** A visible Mark complete button at the end of every drill, case, scenario and game page. */
+const itemBoxes = [];
+const ITEM_LABEL = { drill: "Mark drill complete", case: "Mark case complete", scenario: "Mark scenario complete", game: "Mark game complete" };
+function initItemPages() {
+  const tagger = document.querySelector('main [data-resource-key].tags-row--page');
+  const key = tagger?.getAttribute("data-resource-key");
+  const kind = key ? key.split(":")[0] : "";
+  if (!key || !ITEM_LABEL[kind] || !UNITS[key]) return;
+  const main = tagger.closest("main");
+  const box = document.createElement("section");
+  box.id = "rt-complete";
+  box.setAttribute("aria-label", kind.charAt(0).toUpperCase() + kind.slice(1) + " completion");
+  main.appendChild(box);
+  const draw = () => C.ui.renderMarkComplete(box, { get, save, unit: unit(key), label: ITEM_LABEL[kind], onComplete: afterComplete });
+  itemBoxes.push(draw);
+  draw();
 }
 
 function initGuidePage() {
@@ -112,6 +135,10 @@ function initHome() {
   draw(sec);
 }
 function draw(sec) {
+  C.ui.renderHome(sec, homeCfg());
+}
+/** Shared by the home panel, the corner progress panel and the welcome popover. */
+function homeCfg() {
   const r = get();
   const nextId = C.nextUnit(r, guideOrder());
   const next = nextId ? UNITS[nextId] : null;
@@ -122,10 +149,12 @@ function draw(sec) {
     const rec = C.categoryRecency(r, allUnits());
     stale = C.staleCategories(rec, 14).map((k) => ({ key: k, days: rec[k].ago.days }));
   }
-  C.ui.renderHome(sec, {
+  return {
     get,
     save,
     labels: LABELS,
+    title: "Mental Math Trainer",
+    theme: { surface: "var(--panel)", ink: "var(--text)", heading: "var(--heading)", muted: "var(--muted)", line: "var(--panel-edge)", accent: "var(--link)", accentInk: "var(--on-accent)", accentSoft: "color-mix(in oklch, var(--link) 18%, transparent)", radius: "var(--radius)", font: "var(--font-sans)" },
     continueHref: next ? unitHref(nextId) : null,
     continueTitle: next ? next.title : "",
     modules: mods,
@@ -137,7 +166,7 @@ function draw(sec) {
     onReminder: () => {
       if (HAS.reminders) schedule();
     },
-  });
+  };
 }
 
 function schedule() {
@@ -178,5 +207,6 @@ window.MentalRetention = { get: get, drillFinished: drillFinished, caseAnswered:
 
 export function initRetention() {
   if (!C) return;
-  initGuidePage(); initHome(); schedule(); initLists(); initDiary();
+  initGuidePage(); initItemPages(); initHome(); schedule(); initLists(); initDiary();
+  if (C.ui.mountChrome) C.ui.mountChrome(homeCfg);
 }
