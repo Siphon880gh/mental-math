@@ -170,7 +170,8 @@
       "prompt": "SAMPLE: 6 × 7.",
       "expectedAnswer": 42,
       "thoughtChain": [
-        "6×7=42"
+        "5×7 = 35",
+        "+7 → 42"
       ]
     },
     {
@@ -245,7 +246,8 @@
       "prompt": "SAMPLE: 9 × 8.",
       "expectedAnswer": 72,
       "thoughtChain": [
-        "9×8=72"
+        "10×8 = 80",
+        "80 − 8 = 72"
       ]
     },
     {
